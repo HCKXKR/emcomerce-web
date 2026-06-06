@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FloraGlow // Bioluminescent Lab & Store</title>
+  <!-- Google Fonts: Space Grotesk for sci-fi look, Share Tech Mono for code readout -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="dark-theme">
+  <!-- Digital grid background -->
+  <div class="grid-overlay"></div>
+  <div class="scanline"></div>
+
+  <!-- HUD Header -->
+  <header class="hud-header">
+    <div class="header-logo">
+      <span class="pulse-indicator green-pulse"></span>
+      <span class="logo-text">//FLORA_GLOW.sys</span>
+    </div>
+    <div class="header-status">
+      <span>BIO_MATRIX: ACTIVE</span>
+      <span class="header-divider">|</span>
+      <span>SYSTEM_TEMP: 24.5°C</span>
+      <span class="header-divider">|</span>
+      <button id="audio-toggle" class="mode-btn" style="display: inline-flex; align-items: center;">
+        <span class="mode-label">AUDIO:</span>
+        <span id="audio-status" class="mode-value">OFF</span>
+        <span class="audio-wave" id="audio-wave" style="display: none;">
+          <span class="audio-bar" style="height: 4px;"></span>
+          <span class="audio-bar" style="height: 8px;"></span>
+          <span class="audio-bar" style="height: 6px;"></span>
+          <span class="audio-bar" style="height: 10px;"></span>
+        </span>
+      </button>
+      <span class="header-divider">|</span>
+      <button id="theme-toggle" class="mode-btn">
+        <span class="mode-label">SPECTRUM:</span>
+        <span id="mode-status" class="mode-value neon-green">DAYLIGHT</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <div class="dashboard-grid">
+    
+    <!-- Left Panel: System Health & Info -->
+    <aside class="hud-panel left-panel">
+      <div class="panel-header">
+        <span class="panel-title">[01] BIOME_STATUS</span>
+        <span class="decor-corner"></span>
+      </div>
+      <div class="panel-content">
+        <div class="telemetry-dial-block">
+          <div class="dial-container">
+            <svg class="dial-svg" viewBox="0 0 100 100">
+              <circle class="dial-track" cx="50" cy="50" r="38" />
+              <circle class="dial-bar green-bar" id="dial-moisture" cx="50" cy="50" r="38" />
+            </svg>
+            <div class="dial-center-text" id="dial-moisture-val">68%</div>
+          </div>
+          <div class="dial-info">
+            <span class="dial-label">SOIL MOISTURE</span>
+            <span class="dial-status text-green" id="dial-moisture-status">STATUS: NOMINAL</span>
+            <span class="dial-limits">LIMITS: 60% - 85%</span>
+          </div>
+        </div>
+
+        <div class="telemetry-dial-block">
+          <div class="dial-container">
+            <svg class="dial-svg" viewBox="0 0 100 100">
+              <circle class="dial-track" cx="50" cy="50" r="38" />
+              <circle class="dial-bar cyan-bar" id="dial-light" cx="50" cy="50" r="38" />
+            </svg>
+            <div class="dial-center-text" id="dial-light-val">74%</div>
+          </div>
+          <div class="dial-info">
+            <span class="dial-label">LIGHT LEVEL</span>
+            <span class="dial-status text-blue" id="dial-light-status">STATUS: NOMINAL</span>
+            <span class="dial-limits">LIMITS: 40% - 90%</span>
+          </div>
+        </div>
+
+        <div class="telemetry-dial-block">
+          <div class="dial-container">
+            <svg class="dial-svg" viewBox="0 0 100 100">
+              <circle class="dial-track" cx="50" cy="50" r="38" />
+              <circle class="dial-bar pink-bar" id="dial-temp" cx="50" cy="50" r="38" />
+            </svg>
+            <div class="dial-center-text" id="dial-temp-val">24.5°C</div>
+          </div>
+          <div class="dial-info">
+            <span class="dial-label">CHAMBER TEMP</span>
+            <span class="dial-status text-pink" id="dial-temp-status">STATUS: STABLE</span>
+            <span class="dial-limits">LIMITS: 18°C - 28°C</span>
+          </div>
+        </div>
+
+        <div class="sci-fi-divider"></div>
+
+        <div class="firmware-info">
+          <h3>FIRMWARE v4.1.2</h3>
+          <p>Quantum-hybrid bio-luminescent flora control module online. Calibrated for internal indoor atmospheric conditions.</p>
+        </div>
+
+        <div class="info-log">
+          <div class="log-title">SYSTEM_LOGS:</div>
+          <div class="log-entries" id="sys-log-entries">
+            <div>[12:47:01] Booting Bio-Engine... OK</div>
+            <div>[12:47:02] Loading FloraGlow DB... OK</div>
+            <div>[12:47:03] Calibrating light sensors... OK</div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Panel: 3D Carousel Viewport -->
+    <main class="main-viewport">
+      <div class="carousel-container">
+        <!-- 3D CAROUSEL STAGE -->
+        <div class="carousel-stage" id="carousel-stage">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Controls -->
+        <div class="carousel-controls">
+          <button class="nav-arrow prev-btn" id="prev-btn" aria-label="Previous Plant">
+            <i data-lucide="chevron-left"></i>
+          </button>
+          <span class="carousel-indicator" id="carousel-indicator">1 / 5</span>
+          <button class="nav-arrow next-btn" id="next-btn" aria-label="Next Plant">
+            <i data-lucide="chevron-right"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Item Detail Display -->
+      <section class="selected-product-details" id="selected-product-details">
+        <div class="details-header">
+          <h1 id="active-title" class="glitch-text" data-text="LUMINA FERN">LUMINA FERN</h1>
+          <span class="price-tag" id="active-price">$45.00</span>
+        </div>
+        <p id="active-desc" class="product-description">Lush fern engineered to emit a rich, emerald-green glow in the dark.</p>
+        
+        <div class="specs-grid">
+          <div class="spec-box">
+            <span class="spec-label">LIGHT LEVEL</span>
+            <span class="spec-val" id="spec-light">LOW / INDIRECT</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">WATER NEED</span>
+            <span class="spec-val" id="spec-water">WEEKLY (MODERATE)</span>
+          </div>
+          <div class="spec-box">
+            <span class="spec-label">LUMEN OUTPUT</span>
+            <span class="spec-val" id="spec-lumens">450 lm (GREEN)</span>
+          </div>
+        </div>
+
+        <!-- Customizer Section -->
+        <div class="customizer-section">
+          <div class="custom-group">
+            <span class="custom-label">SPECTRUM OVERRIDE</span>
+            <div class="custom-options" id="spectrum-select">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+          <div class="custom-group">
+            <span class="custom-label">CONTAINMENT ALLOY</span>
+            <div class="custom-options" id="alloy-select">
+              <button class="opt-btn active" data-alloy="slate" data-color1="#1e293b" data-color2="#0f172a">SLATE</button>
+              <button class="opt-btn" data-alloy="carbon" data-color1="#1c1c1e" data-color2="#0a0a0a">CARBON</button>
+              <button class="opt-btn" data-alloy="clay" data-color1="#c27d58" data-color2="#8c4e2d">CLAY</button>
+              <button class="opt-btn" data-alloy="chrome" data-color1="#e2e8f0" data-color2="#cbd5e1">CHROME</button>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn btn-purchase add-active-btn">
+          <i data-lucide="zap"></i> INITIALIZE EXTRACTION (ADD TO CART)
+        </button>
+      </section>
+    </main>
+
+    <!-- Right Panel: Cart & Diagnostic Quiz -->
+    <aside class="hud-panel right-panel">
+      <div class="panel-header">
+        <span class="panel-title">[02] DISPATCH_BAY</span>
+        <span class="decor-corner"></span>
+      </div>
+      
+      <!-- Cart Section inside Right Panel -->
+      <div class="cart-section">
+        <div class="cart-header-sub">
+          <h3>INVENTORY LIST (<span class="cart-qty-num">0</span> items)</h3>
+        </div>
+        <div class="cart-list" id="cart-list">
+          <!-- Dynamic Cart items -->
+          <div class="empty-cart-msg">NO ITEMS REGISTERED IN CARGO BAY</div>
+        </div>
+        <div class="cart-total-section">
+          <div class="total-row">
+            <span>SUBTOTAL:</span>
+            <span id="cart-subtotal-val">$0.00</span>
+          </div>
+          <button class="btn-checkout-terminal" id="checkout-btn">EXECUTE TRANSACTION</button>
+        </div>
+      </div>
+
+      <div class="panel-header section-header-split">
+        <span class="panel-title">[03] BIO_MATCH_DIAGNOSTIC</span>
+        <span class="decor-corner"></span>
+      </div>
+
+      <!-- Quiz Section inside Right Panel -->
+      <div class="quiz-section">
+        <!-- Step 0: Welcome -->
+        <div class="quiz-step active" id="q-step-0">
+          <p>Scan environment to recommend optimal biological specimen.</p>
+          <button class="btn btn-diagnostic" id="start-diagnostic-btn">START SENSOR SCAN</button>
+        </div>
+
+        <!-- Step 1: Light -->
+        <div class="quiz-step" id="q-step-1">
+          <span class="step-lbl">SCANNING: LIGHT LEVEL</span>
+          <div class="quiz-btn-group">
+            <button class="btn-quiz-opt" data-key="light" data-val="low">LOW / SHADOW</button>
+            <button class="btn-quiz-opt" data-key="light" data-val="medium">MEDIUM / AMBIENT</button>
+            <button class="btn-quiz-opt" data-key="light" data-val="bright">HIGH / SUNLIGHT</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Water -->
+        <div class="quiz-step" id="q-step-2">
+          <span class="step-lbl">SCANNING: WATER FREQUENCY</span>
+          <div class="quiz-btn-group">
+            <button class="btn-quiz-opt" data-key="water" data-val="forgetful">LOW (FORGETFUL)</button>
+            <button class="btn-quiz-opt" data-key="water" data-val="moderate">MEDIUM (WEEKLY)</button>
+            <button class="btn-quiz-opt" data-key="water" data-val="attentive">HIGH (DAILY)</button>
+          </div>
+        </div>
+
+        <!-- Step 3: Space -->
+        <div class="quiz-step" id="q-step-3">
+          <span class="step-lbl">SCANNING: AREA SCALE</span>
+          <div class="quiz-btn-group">
+            <button class="btn-quiz-opt" data-key="space" data-val="small">COMPACT / WORKSTATION</button>
+            <button class="btn-quiz-opt" data-key="space" data-val="medium">STANDARD / LIVING</button>
+            <button class="btn-quiz-opt" data-key="space" data-val="large">MAXIMUM / ATRIUM</button>
+          </div>
+        </div>
+
+        <!-- Step 4: Result -->
+        <div class="quiz-step" id="q-step-result">
+          <div class="match-banner">MATCH IDENTIFIED</div>
+          <div class="match-name" id="match-name">LUMINA FERN</div>
+          <button class="btn btn-diagnostic" id="add-match-btn">DISPATCH SPECIMEN</button>
+          <button class="btn-reset" id="reset-diagnostic-btn">RE-CALIBRATE</button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Sci-Fi Terminal Modal -->
+  <div class="hud-modal-overlay" id="checkout-modal" style="display: none;">
+    <div class="hud-modal">
+      <div class="panel-header">
+        <span class="panel-title">//TRANSACTION_TERMINAL.sys</span>
+        <button class="modal-close-btn" id="close-modal-btn">&times;</button>
+      </div>
+      <div class="modal-content">
+        <div class="manifest-section">
+          <h3>CARGO MANIFEST:</h3>
+          <div class="manifest-list" id="modal-manifest-list">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+        
+        <div class="sci-fi-divider"></div>
+        
+        <div class="extraction-telemetry">
+          <div class="telemetry-item">
+            <span class="label">ORBITAL CORRELATION STATUS</span>
+            <div class="bar-container" style="height: 10px; border: 1px solid var(--border-color); border-radius: 4px; overflow: hidden; background: var(--bg-main);">
+              <div class="bar-fill cyan-fill" id="orbital-progress" style="width: 0%; height: 100%; background: var(--neon-blue); box-shadow: 0 0 10px var(--neon-blue); transition: width 0.1s ease;"></div>
+            </div>
+          </div>
+          <div class="telemetry-readout" id="orbital-status-text" style="font-size: 0.75rem; color: var(--neon-blue); font-family: var(--font-mono); margin-top: 5px;">WAITING FOR CORRELATION LOCK...</div>
+        </div>
+
+        <div class="modal-footer">
+          <div class="total-row">
+            <span>TOTAL VALUE:</span>
+            <span id="modal-total-val">$0.00</span>
+          </div>
+          <button class="btn btn-purchase" id="confirm-extraction-btn">
+            <i data-lucide="zap"></i> AUTHORIZE ORBITAL EXTRACTION
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
